@@ -1,0 +1,521 @@
+:root {
+  --bg: #f7f9f2;
+  --surface: #ffffff;
+  --surface-soft: #ecf2df;
+  --text: #222918;
+  --text-muted: #586349;
+  --primary: #556b2f;
+  --primary-hover: #415322;
+  --accent: #8a9a5b;
+  --success: #2e7d32;
+  --danger: #c93b3b;
+  --border: #d5dfc2;
+  --shadow: 0 10px 30px rgba(34, 41, 24, 0.08);
+  --radius: 18px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .display-font {
+  font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+  margin: 0;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+input {
+  font-family: inherit;
+}
+
+/* Navbar do Protótipo */
+.proto-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(247, 249, 242, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+}
+
+.proto-nav-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.brand-badge {
+  background: var(--surface-soft);
+  color: var(--primary);
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-weight: 700;
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 6px;
+  background: var(--surface-soft);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.nav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.nav-tab.active {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(85, 107, 47, 0.28);
+}
+
+/* Containers e Cards */
+.page-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.btn-success {
+  background: var(--success);
+  color: #fff;
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn-soft {
+  background: var(--surface-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 0.84rem;
+  border-radius: 9px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.field label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.field input {
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
+  font-size: 1rem;
+  background: #fffdfb;
+  color: var(--text);
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.pill-pending {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.pill-approved {
+  background: #d4f4e2;
+  color: #146c43;
+}
+
+/* Animações da TV */
+.tv-stage {
+  min-height: calc(100vh - 61px);
+  background: radial-gradient(circle at top, #273317 0%, #12180b 75%);
+  color: #f7f9f2;
+  padding: 24px 20px 48px;
+}
+
+.tv-inner {
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.tv-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 24px;
+  padding: 28px;
+  backdrop-filter: blur(8px);
+}
+
+@keyframes lockShake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-10deg) scale(1.06); }
+  40% { transform: rotate(10deg) scale(1.06); }
+  60% { transform: rotate(-8deg) scale(1.04); }
+  80% { transform: rotate(8deg) scale(1.04); }
+}
+
+@keyframes keyTryUnlock {
+  0% { transform: translateX(-75px) rotate(-15deg) scale(0.95); opacity: 0.4; }
+  30% { transform: translateX(-18px) rotate(0deg) scale(1.08); opacity: 1; }
+  50% { transform: translateX(-14px) rotate(28deg) scale(1.08); opacity: 1; }
+  70% { transform: translateX(-14px) rotate(-22deg) scale(1.08); opacity: 1; }
+  88% { transform: translateX(-16px) rotate(14deg) scale(1.05); opacity: 1; }
+  100% { transform: translateX(-22px) rotate(0deg) scale(1); opacity: 1; }
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.8); opacity: 0; }
+  70% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-shake {
+  animation: lockShake 0.45s ease-in-out infinite;
+}
+
+.animate-key-try {
+  animation: keyTryUnlock 0.9s ease-in-out forwards;
+}
+
+.animate-pop {
+  animation: popIn 0.35s ease-out;
+}
+
+/* Palco SVG Cadeado + Chave */
+.lock-stage {
+  position: relative;
+  width: 260px;
+  height: 250px;
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lock-halo {
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(138, 154, 91, 0.4) 0%, transparent 70%);
+  transition: background 0.35s ease, transform 0.35s ease;
+}
+
+.lock-stage--testing .lock-halo {
+  background: radial-gradient(circle, rgba(252, 196, 25, 0.5) 0%, transparent 72%);
+  transform: scale(1.14);
+}
+
+.lock-stage--fail .lock-halo {
+  background: radial-gradient(circle, rgba(201, 59, 59, 0.5) 0%, transparent 72%);
+}
+
+.lock-stage--win .lock-halo {
+  background: radial-gradient(circle, rgba(116, 198, 157, 0.6) 0%, transparent 74%);
+  transform: scale(1.3);
+}
+
+.lock-ring {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.5);
+  animation: ringBurst 0.65s ease-out forwards;
+  pointer-events: none;
+}
+
+.lock-stage--fail .lock-ring {
+  border-color: #ff6b6b;
+}
+
+.lock-stage--win .lock-ring {
+  border-color: #8ce99a;
+}
+
+.lock-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sparkle {
+  position: absolute;
+  color: #ffe066;
+  font-size: 1.5rem;
+  animation: sparkleFloat 1.2s ease-out forwards;
+}
+
+.sparkle.s1 { top: 20px; left: 26px; animation-delay: 0.05s; }
+.sparkle.s2 { top: 14px; right: 26px; animation-delay: 0.15s; }
+.sparkle.s3 { bottom: 60px; left: 16px; animation-delay: 0.2s; font-size: 1.2rem; }
+.sparkle.s4 { bottom: 56px; right: 18px; animation-delay: 0.1s; }
+
+.padlock-svg {
+  width: 230px;
+  height: 250px;
+  overflow: visible;
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.45));
+}
+
+.padlock-shackle {
+  transform-box: fill-box;
+  transform-origin: 18% 95%;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.padlock-win .padlock-shackle {
+  transform: translateY(-28px) rotate(-24deg);
+}
+
+.padlock-testing {
+  animation: lockStrain 0.28s ease-in-out infinite 0.48s;
+}
+
+.padlock-fail {
+  animation: lockReject 0.45s ease-out;
+}
+
+/* Chave desliza de baixo para cima no miolo */
+.padlock-testing .key-vertical-wrap {
+  animation: keySlideUp 1.55s ease-in-out forwards;
+}
+
+/* Chave gira em perspectiva 3D tentando abrir */
+.padlock-testing .key-turn-wrap {
+  animation: keyTwist3D 1.55s ease-in-out forwards;
+}
+
+.padlock-fail .key-vertical-wrap {
+  animation: keyDropOut 0.55s ease-in forwards;
+}
+
+.padlock-win .key-vertical-wrap {
+  transform: translateY(0);
+}
+
+.padlock-win .key-turn-wrap {
+  animation: keyWinTurn3D 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes keySlideUp {
+  0% {
+    transform: translateY(68px);
+    opacity: 0;
+  }
+  26% {
+    transform: translateY(0px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0px);
+    opacity: 1;
+  }
+}
+
+@keyframes keyTwist3D {
+  0%, 28% {
+    transform: scaleX(1) rotate(0deg);
+  }
+  44% {
+    transform: scaleX(0.32) rotate(-6deg);
+  }
+  60% {
+    transform: scaleX(-0.35) rotate(6deg);
+  }
+  76% {
+    transform: scaleX(0.38) rotate(-5deg);
+  }
+  90% {
+    transform: scaleX(0.82) rotate(3deg);
+  }
+  100% {
+    transform: scaleX(1) rotate(0deg);
+  }
+}
+
+@keyframes keyDropOut {
+  0% {
+    transform: translateY(0px);
+    opacity: 1;
+  }
+  35% {
+    transform: translateY(18px) rotate(6deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(72px) rotate(12deg);
+    opacity: 0;
+  }
+}
+
+@keyframes keyWinTurn3D {
+  0% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.18);
+  }
+  100% {
+    transform: scaleX(-0.75);
+  }
+}
+
+@keyframes ringBurst {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes sparkleFloat {
+  0% {
+    transform: scale(0.3) translateY(14px);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1.2) translateY(-6px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.9) translateY(-22px);
+    opacity: 0;
+  }
+}
+
+@keyframes lockStrain {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-3.5deg) scale(1.02); }
+  75% { transform: rotate(3.5deg) scale(1.02); }
+}
+
+@keyframes lockReject {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-11px) rotate(-5deg); }
+  45% { transform: translateX(11px) rotate(5deg); }
+  70% { transform: translateX(-7px) rotate(-3deg); }
+}
+
+@keyframes pointerTick {
+  0%, 100% { transform: translateX(-50%) rotate(0deg); }
+  50% { transform: translateX(-50%) rotate(-14deg); }
+}
+
+@keyframes bulbBlink {
+  0%, 100% { opacity: 1; transform: scale(1.15); }
+  50% { opacity: 0.3; transform: scale(0.85); }
+}
+
+.roulette-pointer-spinning {
+  animation: pointerTick 0.16s ease-in-out infinite;
+}
+
+.roulette-bulb {
+  animation: bulbBlink 0.5s ease-in-out infinite;
+}
