@@ -6,9 +6,9 @@ const CHANNEL_NAME = 'cha_de_panela_sync';
 
 export const createInitialState = () => ({
   config: {
-    eventName: 'Chá de Panela da Ana & Lucas',
+    eventName: 'Chá de Panela Yasmin e Lucas',
     pixKey: 'cha.panela@exemplo.com',
-    pixReceiver: 'Lucas & Ana',
+    pixReceiver: 'Yasmin & Lucas',
     keyPrice: 1,
     minKeysGoal: 20,
   },

@@ -34,6 +34,9 @@ export default function AdminView({ store }) {
 
   const [manualKey, setManualKey] = useState(state.lockGame.winningKey || '');
   const [actualPastaInput, setActualPastaInput] = useState(state.pastaGame.actualCount || '');
+  const [eventNameInput, setEventNameInput] = useState(state.config.eventName || '');
+  const [pixKeyInput, setPixKeyInput] = useState(state.config.pixKey || '');
+  const [configSaved, setConfigSaved] = useState(false);
 
   const approvedKeys = getApprovedKeyList(state);
   const pendingOrders = state.keyOrders.filter((o) => o.status === 'pending');
@@ -48,6 +51,16 @@ export default function AdminView({ store }) {
   const handleSavePastaCount = (e) => {
     e.preventDefault();
     setPastaActualCount(actualPastaInput);
+  };
+
+  const handleSaveConfig = (e) => {
+    e.preventDefault();
+    updateConfig({
+      eventName: eventNameInput.trim() || state.config.eventName,
+      pixKey: pixKeyInput.trim(),
+    });
+    setConfigSaved(true);
+    setTimeout(() => setConfigSaved(false), 2000);
   };
 
   return (
@@ -298,22 +311,27 @@ export default function AdminView({ store }) {
               <Settings size={18} color="var(--primary)" />
               <h2 style={{ fontSize: '1.1rem' }}>Configurações do Evento</h2>
             </div>
-            <div className="field">
-              <label>Nome do Evento</label>
-              <input
-                type="text"
-                value={state.config.eventName}
-                onChange={(e) => updateConfig({ eventName: e.target.value })}
-              />
-            </div>
-            <div className="field" style={{ marginBottom: 0 }}>
-              <label>Sua Chave Pix (exibida no QR Code dos convidados)</label>
-              <input
-                type="text"
-                value={state.config.pixKey}
-                onChange={(e) => updateConfig({ pixKey: e.target.value })}
-              />
-            </div>
+            <form onSubmit={handleSaveConfig}>
+              <div className="field">
+                <label>Nome do Evento</label>
+                <input
+                  type="text"
+                  value={eventNameInput}
+                  onChange={(e) => setEventNameInput(e.target.value)}
+                />
+              </div>
+              <div className="field">
+                <label>Sua Chave Pix (exibida no QR Code dos convidados)</label>
+                <input
+                  type="text"
+                  value={pixKeyInput}
+                  onChange={(e) => setPixKeyInput(e.target.value)}
+                />
+              </div>
+              <button type="submit" className="btn btn-primary btn-sm">
+                {configSaved ? 'Configurações Salvas!' : 'Salvar Configurações'}
+              </button>
+            </form>
           </div>
         </div>
       </div>
