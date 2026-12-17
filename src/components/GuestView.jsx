@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { KeyRound, Utensils, Copy, Check, QrCode, Sparkles } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import { buildPixBrCode } from '../utils/pix';
 
 export default function GuestView({ store }) {
   const { state, requestKeys, submitPastaGuess } = store;
@@ -29,8 +30,17 @@ export default function GuestView({ store }) {
     }
   };
 
+  const totalValue = (Number(qty) || 1) * state.config.keyPrice;
+  const pixPayload = buildPixBrCode({
+    pixKey: state.config.pixKey,
+    merchantName: state.config.pixReceiver || 'Yasmin e Lucas',
+    merchantCity: 'BELO HORIZONTE',
+    amount: totalValue,
+    txid: `CHAVE${Number(qty) || 1}`,
+  });
+
   const handleCopyPix = () => {
-    navigator.clipboard?.writeText(state.config.pixKey);
+    navigator.clipboard?.writeText(pixPayload || state.config.pixKey);
     setCopiedPix(true);
     setTimeout(() => setCopiedPix(false), 2000);
   };
@@ -43,8 +53,6 @@ export default function GuestView({ store }) {
       setGuess('');
     }
   };
-
-  const totalValue = (Number(qty) || 1) * state.config.keyPrice;
 
   return (
     <div className="page-container" style={{ maxWidth: 620 }}>
@@ -162,8 +170,8 @@ export default function GuestView({ store }) {
             >
               <div style={{ background: '#fff', padding: 8, borderRadius: 10 }}>
                 <QRCodeSVG
-                  value={`PIX:${state.config.pixKey}|VALOR:${totalValue.toFixed(2)}`}
-                  size={96}
+                  value={pixPayload || state.config.pixKey}
+                  size={112}
                 />
               </div>
               <div style={{ flex: 1, minWidth: 190 }}>
@@ -178,7 +186,7 @@ export default function GuestView({ store }) {
                 </div>
                 <button type="button" className="btn btn-soft btn-sm" onClick={handleCopyPix}>
                   {copiedPix ? <Check size={14} /> : <Copy size={14} />}
-                  {copiedPix ? 'Chave Pix copiada!' : 'Copiar chave Pix'}
+                  {copiedPix ? 'Pix Copia e Cola copiado!' : 'Copiar Pix Copia e Cola'}
                 </button>
               </div>
             </div>
