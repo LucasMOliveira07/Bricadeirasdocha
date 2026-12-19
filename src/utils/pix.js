@@ -28,6 +28,20 @@ function crc16Ccitt(payload) {
   return crc.toString(16).toUpperCase().padStart(4, '0');
 }
 
+function isValidCpf(digits) {
+  if (!/^\d{11}$/.test(digits) || /^(\d)\1{10}$/.test(digits)) return false;
+  for (let t = 9; t < 11; t++) {
+    let sum = 0;
+    for (let i = 0; i < t; i++) {
+      sum += Number(digits[i]) * (t + 1 - i);
+    }
+    const rem = (sum * 10) % 11;
+    const check = rem === 10 ? 0 : rem;
+    if (Number(digits[t]) !== check) return false;
+  }
+  return true;
+}
+
 export function normalizePixKey(rawKey) {
   const trimmed = String(rawKey || '').trim();
   if (!trimmed) return '';
@@ -39,12 +53,16 @@ export function normalizePixKey(rawKey) {
     return `+${trimmed.replace(/\D/g, '')}`;
   }
   const digits = trimmed.replace(/\D/g, '');
+  const looksLikePhone = trimmed.includes('(') || trimmed.includes(' ');
   // Telefone celular brasileiro (DDD + 9 + 8 dígitos) -> formato E.164 +55 exigido pelo BR Code
-  if (digits.length === 11 && digits[2] === '9' && !trimmed.includes('.')) {
+  if (digits.length === 11 && digits[2] === '9' && !trimmed.includes('.') && (looksLikePhone || !isValidCpf(digits))) {
     return `+55${digits}`;
   }
   if (digits.length === 10 && !trimmed.includes('.')) {
     return `+55${digits}`;
+  }
+  if ((digits.length === 12 || digits.length === 13) && digits.startsWith('55') && !trimmed.includes('.')) {
+    return `+${digits}`;
   }
   return digits || trimmed;
 }
@@ -54,14 +72,15 @@ export function buildPixBrCode({
   merchantName = 'YASMIN E LUCAS',
   merchantCity = 'BRASIL',
   amount = 0,
-  txid = 'CHADEPANELA',
+  txid = '***',
 }) {
   const normalizedKey = normalizePixKey(pixKey);
   if (!normalizedKey) return '';
 
-  const cleanName = (removeAccents(merchantName) || 'CHADEPANELA').slice(0, 25).toUpperCase();
-  const cleanCity = (removeAccents(merchantCity) || 'BRASIL').slice(0, 15).toUpperCase();
-  const cleanTxid = (txid.replace(/[^a-zA-Z0-9]/g, '') || '***').slice(0, 25);
+  const cleanName = (removeAccents(merchantName).slice(0, 25).trim() || 'CHADEPANELA').toUpperCase();
+  const cleanCity = (removeAccents(merchantCity).slice(0, 15).trim() || 'BRASIL').toUpperCase();
+  const rawTxid = String(txid || '').trim();
+  const cleanTxid = rawTxid === '***' ? '***' : (rawTxid.replace(/[^a-zA-Z0-9]/g, '') || '***').slice(0, 25);
 
   const merchantAccount = tlv('00', 'br.gov.bcb.pix') + tlv('01', normalizedKey);
   const additionalData = tlv('05', cleanTxid);
@@ -72,8 +91,9 @@ export function buildPixBrCode({
     tlv('52', '0000') +
     tlv('53', '986');
 
-  if (Number(amount) > 0) {
-    payload += tlv('54', Number(amount).toFixed(2));
+  const numericAmount = Number(amount);
+  if (Number.isFinite(numericAmount) && numericAmount > 0) {
+    payload += tlv('54', numericAmount.toFixed(2));
   }
 
   payload +=

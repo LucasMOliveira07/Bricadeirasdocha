@@ -11,6 +11,10 @@ export default function GuestView({ store }) {
   const [keyName, setKeyName] = useState('');
   const [qty, setQty] = useState(5);
   const [copiedPix, setCopiedPix] = useState(false);
+  const [copiedKey, setCopiedKey] = useState(false);
+  const [showManualPix, setShowManualPix] = useState(false);
+  const [showQrCode, setShowQrCode] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [lastOrder, setLastOrder] = useState(null);
 
   // Estado Macarrão
@@ -30,19 +34,93 @@ export default function GuestView({ store }) {
     }
   };
 
-  const totalValue = (Number(qty) || 1) * state.config.keyPrice;
+  const totalValue = Math.max(1, Number(qty) || 1) * state.config.keyPrice;
   const pixPayload = buildPixBrCode({
     pixKey: state.config.pixKey,
     merchantName: state.config.pixReceiver || 'Yasmin e Lucas',
     merchantCity: 'BELO HORIZONTE',
     amount: totalValue,
-    txid: `CHAVE${Number(qty) || 1}`,
+    txid: '***',
   });
 
-  const handleCopyPix = () => {
-    navigator.clipboard?.writeText(pixPayload || state.config.pixKey);
-    setCopiedPix(true);
-    setTimeout(() => setCopiedPix(false), 2000);
+  const fallbackCopySync = (text) => {
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.contentEditable = 'true';
+      textarea.readOnly = false;
+      textarea.style.position = 'fixed';
+      textarea.style.top = '0';
+      textarea.style.left = '0';
+      textarea.style.width = '2em';
+      textarea.style.height = '2em';
+      textarea.style.padding = '0';
+      textarea.style.border = 'none';
+      textarea.style.outline = 'none';
+      textarea.style.boxShadow = 'none';
+      textarea.style.background = 'transparent';
+      textarea.style.color = 'transparent';
+      textarea.style.fontSize = '16px';
+      document.body.appendChild(textarea);
+      textarea.focus({ preventScroll: true });
+
+      const range = document.createRange();
+      range.selectNodeContents(textarea);
+      const selection = window.getSelection();
+      if (selection) {
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      textarea.setSelectionRange(0, text.length);
+
+      const ok = document.execCommand('copy');
+      if (selection) {
+        selection.removeAllRanges();
+      }
+      document.body.removeChild(textarea);
+      return Boolean(ok);
+    } catch {
+      return false;
+    }
+  };
+
+  // No Safari/WebKit do iOS, execCommand('copy') falha se chamado após um await (token de gesto expira).
+  // Em contexto não-seguro (HTTP local) ou sem Clipboard API, executamos o fallback sincronamente.
+  const copyText = async (text) => {
+    if (!text) return false;
+    if (window.isSecureContext && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    return fallbackCopySync(text);
+  };
+
+  const handleCopyPix = async () => {
+    const ok = await copyText(pixPayload || state.config.pixKey);
+    if (ok) {
+      setCopyFailed(false);
+      setCopiedPix(true);
+      setTimeout(() => setCopiedPix(false), 2200);
+    } else {
+      setCopyFailed(true);
+      setShowManualPix(true);
+    }
+  };
+
+  const handleCopyKey = async () => {
+    const ok = await copyText(state.config.pixKey);
+    if (ok) {
+      setCopyFailed(false);
+      setCopiedKey(true);
+      setTimeout(() => setCopiedKey(false), 2200);
+    } else {
+      setCopyFailed(true);
+      setShowManualPix(true);
+    }
   };
 
   const handlePastaSubmit = async (e) => {
@@ -154,7 +232,7 @@ export default function GuestView({ store }) {
               />
             </div>
 
-            {/* Bloco do Pix */}
+            {/* Bloco do Pix ("Copia e Cola First" para iOS/Android) */}
             <div
               style={{
                 background: 'var(--surface-soft)',
@@ -163,32 +241,160 @@ export default function GuestView({ store }) {
                 padding: 16,
                 marginBottom: 16,
                 display: 'flex',
-                flexWrap: 'wrap',
-                gap: 16,
-                alignItems: 'center',
+                flexDirection: 'column',
+                gap: 12,
               }}
             >
-              <div style={{ background: '#fff', padding: 8, borderRadius: 10 }}>
-                <QRCodeSVG
-                  value={pixPayload || state.config.pixKey}
-                  size={112}
-                />
-              </div>
-              <div style={{ flex: 1, minWidth: 190 }}>
+              <div>
                 <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>
                   Total a pagar via Pix (sem taxas):
                 </div>
-                <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--primary)', margin: '2px 0 6px' }}>
+                <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--primary)', margin: '2px 0 4px' }}>
                   R$ {totalValue.toFixed(2).replace('.', ',')}
                 </div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 8 }}>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                   Chave Pix: <strong>{state.config.pixKey}</strong> ({state.config.pixReceiver})
                 </div>
-                <button type="button" className="btn btn-soft btn-sm" onClick={handleCopyPix}>
-                  {copiedPix ? <Check size={14} /> : <Copy size={14} />}
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  style={{ width: '100%' }}
+                  onClick={handleCopyPix}
+                >
+                  {copiedPix ? <Check size={16} /> : <Copy size={16} />}
                   {copiedPix ? 'Pix Copia e Cola copiado!' : 'Copiar Pix Copia e Cola'}
                 </button>
+                <button
+                  type="button"
+                  className="btn btn-soft btn-sm"
+                  style={{ width: '100%' }}
+                  onClick={handleCopyKey}
+                >
+                  {copiedKey ? <Check size={14} /> : <Copy size={14} />}
+                  {copiedKey ? 'Chave Pix copiada!' : 'Copiar apenas a Chave Pix'}
+                </button>
               </div>
+
+              <div
+                style={{
+                  fontSize: '0.78rem',
+                  color: 'var(--text-muted)',
+                  lineHeight: 1.45,
+                  background: '#ffffffb3',
+                  padding: '8px 10px',
+                  borderRadius: 10,
+                }}
+              >
+                <strong>Como pagar no celular:</strong> 1) Toque em <strong>Copiar Pix Copia e Cola</strong> → 2) Abra o
+                app do seu banco → <strong>Pix → Pix Copia e Cola</strong> → 3) Pague e toque em{' '}
+                <strong>Já fiz o Pix</strong> abaixo.
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowManualPix((v) => !v)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: 0,
+                    color: 'var(--primary)',
+                    fontSize: '0.76rem',
+                    fontWeight: 600,
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {showManualPix ? 'Ocultar código manual' : 'Ver código Pix Copia e Cola'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowQrCode((v) => !v)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: 0,
+                    color: 'var(--text-muted)',
+                    fontSize: '0.76rem',
+                    fontWeight: 600,
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {showQrCode ? 'Ocultar QR Code' : 'Vai pagar com outro celular? Mostrar QR Code'}
+                </button>
+              </div>
+
+              {showManualPix && (
+                <div>
+                  {copyFailed && (
+                    <div style={{ fontSize: '0.74rem', color: '#b45309', fontWeight: 600, marginBottom: 4 }}>
+                      Toque no código abaixo, selecione tudo e toque em Copiar:
+                    </div>
+                  )}
+                  <textarea
+                    readOnly
+                    rows={3}
+                    value={pixPayload || state.config.pixKey}
+                    onFocus={(e) => e.target.select()}
+                    onClick={(e) => e.target.select()}
+                    aria-label="Código Pix Copia e Cola"
+                    style={{
+                      width: '100%',
+                      fontSize: '0.75rem',
+                      fontFamily: 'monospace',
+                      padding: 8,
+                      borderRadius: 8,
+                      border: '1px solid var(--border)',
+                      background: '#fff',
+                      color: 'var(--text)',
+                      resize: 'none',
+                      wordBreak: 'break-all',
+                    }}
+                  />
+                </div>
+              )}
+
+              {showQrCode && (
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 8,
+                    paddingTop: 6,
+                    borderTop: '1px solid var(--border)',
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: '0.76rem',
+                      color: '#92400e',
+                      background: '#fef3c7',
+                      border: '1px solid #fcd34d',
+                      borderRadius: 8,
+                      padding: '6px 10px',
+                      textAlign: 'center',
+                      fontWeight: 600,
+                    }}
+                  >
+                    Não use a câmera do iPhone/Android! Abra o app do seu banco → Pix → Ler QR Code.
+                  </div>
+                  <div style={{ background: '#fff', padding: 6, borderRadius: 10, border: '1px solid var(--border)' }}>
+                    <QRCodeSVG
+                      value={pixPayload || state.config.pixKey}
+                      size={160}
+                      level="M"
+                      includeMargin={true}
+                      bgColor="#ffffff"
+                      fgColor="#000000"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
 
             <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
