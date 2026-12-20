@@ -5,7 +5,7 @@ export const ALLOWED_ADMIN_EMAIL = 'lucashmo@gmail.com';
 export const ADMIN_AUTH_STORAGE_KEY = 'cha_admin_authorized_email';
 
 // Hash FNV-1a simples para não deixar a senha em texto puro no código
-const EXPECTED_PASS_HASH = '3146166556';
+const EXPECTED_PASS_HASH = '1871918424';
 
 function hashPassword(value) {
   let hash = 2166136261;
