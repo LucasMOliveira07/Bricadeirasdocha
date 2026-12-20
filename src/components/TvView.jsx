@@ -8,6 +8,8 @@ import {
   ArrowUp,
   ArrowDown,
   Sparkles,
+  Maximize2,
+  X,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { QRCodeSVG } from 'qrcode.react';
@@ -28,6 +30,16 @@ export default function TvView({ store }) {
   const [isShaking, setIsShaking] = useState(false);
   const [autoPlayLock, setAutoPlayLock] = useState(false);
   const [showRankingModal, setShowRankingModal] = useState(false);
+  const [qrFullscreen, setQrFullscreen] = useState(false);
+
+  useEffect(() => {
+    if (!qrFullscreen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setQrFullscreen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [qrFullscreen]);
 
   const approvedKeys = getApprovedKeyList(state);
   const { lockGame, pastaGame, pastaGuesses, tvActiveGame } = state;
@@ -174,25 +186,32 @@ export default function TvView({ store }) {
               </button>
             </div>
 
-            <div
+            <button
+              type="button"
+              onClick={() => setQrFullscreen(true)}
+              title="Abrir QR Code em tela cheia"
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: 10,
-                background: 'rgba(255,255,255,0.1)',
+                background: 'rgba(255,255,255,0.12)',
+                color: '#fff',
                 padding: '6px 12px',
                 borderRadius: 14,
+                border: '1px solid rgba(255,255,255,0.2)',
+                textAlign: 'left',
               }}
             >
               <div style={{ background: '#fff', padding: 4, borderRadius: 8 }}>
-                <QRCodeSVG value={guestUrl} size={46} />
+                <QRCodeSVG value={guestUrl} size={46} level="M" />
               </div>
               <div style={{ fontSize: '0.78rem', lineHeight: 1.3 }}>
                 <strong>Escaneie</strong>
                 <br />
                 para participar!
               </div>
-            </div>
+              <Maximize2 size={16} color="#c5d89d" style={{ marginLeft: 2 }} />
+            </button>
           </div>
         </div>
 
@@ -594,6 +613,92 @@ export default function TvView({ store }) {
         rankedGuesses={rankedGuesses}
         tiedWinners={tiedWinners}
       />
+
+      {qrFullscreen && (
+        <div
+          onClick={() => setQrFullscreen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="QR Code para participantes em tela cheia"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9999,
+            background: 'rgba(15, 23, 10, 0.94)',
+            backdropFilter: 'blur(8px)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 24,
+            textAlign: 'center',
+          }}
+        >
+          <button
+            type="button"
+            className="btn btn-soft"
+            onClick={() => setQrFullscreen(false)}
+            style={{
+              position: 'fixed',
+              top: 20,
+              right: 20,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+            }}
+          >
+            <X size={18} /> Fechar tela cheia
+          </button>
+
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 18,
+              maxWidth: 520,
+            }}
+          >
+            <div style={{ fontSize: '0.95rem', color: '#c5d89d', fontWeight: 700, letterSpacing: 1 }}>
+              {state.config.eventName}
+            </div>
+            <h2 style={{ fontSize: 'clamp(1.6rem, 4vw, 2.4rem)', color: '#fff', margin: 0 }}>
+              Aponte a câmera do celular para participar!
+            </h2>
+            <div
+              style={{
+                background: '#fff',
+                padding: 18,
+                borderRadius: 24,
+                boxShadow: '0 20px 50px rgba(0, 0, 0, 0.45)',
+              }}
+            >
+              <QRCodeSVG
+                value={guestUrl}
+                size={360}
+                level="M"
+                includeMargin={true}
+                bgColor="#ffffff"
+                fgColor="#000000"
+                style={{ width: 'min(360px, 72vw)', height: 'auto', display: 'block' }}
+              />
+            </div>
+            <div
+              style={{
+                fontSize: '0.95rem',
+                color: '#e6efd4',
+                background: 'rgba(255,255,255,0.1)',
+                padding: '8px 16px',
+                borderRadius: 999,
+                wordBreak: 'break-all',
+              }}
+            >
+              {guestUrl}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
