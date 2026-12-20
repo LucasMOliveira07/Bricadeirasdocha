@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ShieldCheck, Mail, LogIn, ArrowLeft, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Lock, Mail, ArrowLeft, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../services/supabaseClient';
 
 export const ALLOWED_ADMIN_EMAIL = 'lucashmo@gmail.com';
@@ -15,29 +15,16 @@ export default function AdminAuthGate({
   onLocalDevUnlock,
 }) {
   const [email, setEmail] = useState(ALLOWED_ADMIN_EMAIL);
-  const [sending, setSending] = useState(false);
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [sendingLink, setSendingLink] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
 
   const loggedEmail = session?.user?.email;
   const wrongAccount = Boolean(loggedEmail && !isAuthorizedEmail(loggedEmail));
 
-  const handleGoogleLogin = async () => {
-    if (!supabase) return;
-    setErrorMsg('');
-    setInfoMsg('');
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/${window.location.hash || '#admin'}`,
-      },
-    });
-    if (error) {
-      setErrorMsg(error.message || 'Não foi possível iniciar o login com Google.');
-    }
-  };
-
-  const handleMagicLink = async (e) => {
+  const handlePasswordLogin = async (e) => {
     e.preventDefault();
     if (!supabase) return;
     setErrorMsg('');
@@ -49,14 +36,39 @@ export default function AdminAuthGate({
       return;
     }
 
-    setSending(true);
+    setSubmitting(true);
+    const { error } = await supabase.auth.signInWithPassword({
+      email: normalized,
+      password,
+    });
+    setSubmitting(false);
+
+    if (error) {
+      setErrorMsg(
+        'E-mail ou senha inválidos. Confira se o usuário foi criado em Authentication → Users no Supabase.'
+      );
+    }
+  };
+
+  const handleMagicLink = async () => {
+    if (!supabase) return;
+    setErrorMsg('');
+    setInfoMsg('');
+
+    const normalized = email.trim().toLowerCase();
+    if (!isAuthorizedEmail(normalized)) {
+      setErrorMsg(`Acesso restrito apenas ao e-mail ${ALLOWED_ADMIN_EMAIL}.`);
+      return;
+    }
+
+    setSendingLink(true);
     const { error } = await supabase.auth.signInWithOtp({
       email: normalized,
       options: {
         emailRedirectTo: `${window.location.origin}/${window.location.hash || '#admin'}`,
       },
     });
-    setSending(false);
+    setSendingLink(false);
 
     if (error) {
       setErrorMsg(error.message || 'Erro ao enviar o link de acesso.');
@@ -168,47 +180,50 @@ export default function AdminAuthGate({
 
         {isSupabaseConfigured ? (
           <>
-            <button
-              type="button"
-              className="btn btn-primary"
-              style={{ width: '100%', marginBottom: 14 }}
-              onClick={handleGoogleLogin}
-            >
-              <LogIn size={18} /> Entrar com Google ({ALLOWED_ADMIN_EMAIL})
-            </button>
-
-            <div
-              style={{
-                textAlign: 'center',
-                fontSize: '0.82rem',
-                color: 'var(--text-muted)',
-                marginBottom: 14,
-              }}
-            >
-              ou receba um link mágico no seu e-mail
-            </div>
-
-            <form onSubmit={handleMagicLink}>
+            <form onSubmit={handlePasswordLogin}>
               <div className="field">
-                <label htmlFor="admin-email">E-mail autorizado</label>
+                <label htmlFor="admin-email">E-mail</label>
                 <input
                   id="admin-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={ALLOWED_ADMIN_EMAIL}
+                  autoComplete="email"
+                  required
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="admin-password">Senha</label>
+                <input
+                  id="admin-password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Digite sua senha"
+                  autoComplete="current-password"
                   required
                 />
               </div>
               <button
                 type="submit"
-                className="btn btn-soft"
-                style={{ width: '100%' }}
-                disabled={sending}
+                className="btn btn-primary"
+                style={{ width: '100%', marginBottom: 10 }}
+                disabled={submitting}
               >
-                <Mail size={18} /> {sending ? 'Enviando...' : 'Enviar Link de Acesso'}
+                <Lock size={18} /> {submitting ? 'Entrando...' : 'Entrar'}
               </button>
             </form>
+
+            <button
+              type="button"
+              className="btn btn-soft"
+              style={{ width: '100%' }}
+              onClick={handleMagicLink}
+              disabled={sendingLink}
+            >
+              <Mail size={18} /> {sendingLink ? 'Enviando...' : 'Ou enviar Link Mágico por e-mail'}
+            </button>
           </>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
